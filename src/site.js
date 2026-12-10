@@ -46,14 +46,14 @@ if(search){
 
 const {snapshot,toCSV,toMarkdown}=globalThis.I1ToolCore;
 for(const form of document.querySelectorAll('[data-tool]')){
-  const key=`i1:${form.dataset.tool}:v${form.dataset.version}`;
+  const key=`i1:${form.dataset.tool}:v${form.dataset.storageVersion||form.dataset.version}`;
   const restore=()=>{
     try{
       const data=JSON.parse(localStorage.getItem(key)||'{}');
       for(const element of form.elements){
-        if(!element.name)continue;
+        if(!element.name||!Object.hasOwn(data,element.name))continue;
         if(element.type==='checkbox')element.checked=data[element.name]===true;
-        else element.value=data[element.name]??'';
+        else if(element.tagName!=='SELECT'||[...element.options].some(option=>option.value===data[element.name]))element.value=data[element.name]??'';
       }
     }catch{}
   };
@@ -68,7 +68,8 @@ for(const form of document.querySelectorAll('[data-tool]')){
   for(const button of form.querySelectorAll('[data-download]')){
     button.addEventListener('click',()=>{
       const now=new Date().toISOString();
-      const meta=snapshot(form.dataset.tool,form.dataset.version,state(),now);
+      const labels=Object.fromEntries([...form.elements].filter(element=>element.name&&element.dataset.stateLabel).map(element=>[`${element.name}_label`,element.dataset.stateLabel]));
+      const meta=snapshot(form.dataset.tool,form.dataset.version,{...state(),...labels},now);
       const csv=button.dataset.download==='csv';
       const body=csv?toCSV(meta):toMarkdown(form.querySelector('h2').textContent,meta);
       const type=csv?'text/csv':'text/markdown';
@@ -78,6 +79,8 @@ for(const form of document.querySelectorAll('[data-tool]')){
       anchor.href=url;
       anchor.download=`${form.dataset.tool}-${now.slice(0,10)}${extension}`;
       anchor.click();
+      const status=form.querySelector('[data-storage][role="status"]');
+      if(status)status.textContent=`${csv?'CSV':'Markdown'} download requested.`;
       setTimeout(()=>URL.revokeObjectURL(url),0);
     });
   }

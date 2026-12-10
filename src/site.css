@@ -38,3 +38,6 @@ html{overflow-x:hidden}body{overflow-wrap:anywhere}img{display:block;max-width:1
 .used-in{font-size:.92em}
 .index-room{margin-bottom:3rem}
 @media(max-width:560px){.piece-nav a[rel="next"]{text-align:left;margin-left:0}}
+.tool[data-storage-version] {scroll-margin-top: 5.5rem;}
+.tool[data-storage-version] select {display:block;margin-top:.375rem;width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid currentColor;background:var(--paper);color:var(--ink);font:inherit;}
+.tool[data-storage-version] :is(input,select,textarea,button,a):focus-visible {outline:2px solid var(--blue);outline-offset:3px;}
