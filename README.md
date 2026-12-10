@@ -30,6 +30,7 @@ Only one build runs at a time in a checkout (`scripts/build-lock.mjs`). The test
 - Framework preset: Other
 - Build command: `npm run build`
 - Output directory: `dist`
+- Generated `dist/` is not committed. Use the live site or run `npm run build` to inspect release-filtered output.
 - Install command: `npm install`
 - Node.js: 20 or later
 - Production environment variable: `PUBLIC_SITE_URL=https://institutions-of-one-fashion.vercel.app`
