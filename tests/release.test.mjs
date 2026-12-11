@@ -36,6 +36,19 @@ test('both directory filters index the same released rooms as their readable HTM
   if(released('CO03'))assert.match(toolsPage,/<form id="co03-tool"[^>]*data-storage-version="1\.2"[^>]*data-domain="control"/);
   if(released('CO08'))assert.match(toolsPage,/<form id="co08-tool"[^>]*data-storage-version="1\.2"[^>]*data-domain="control"/);
 });
+test('all public worksheet exports contain prompts against the original stable input names',async()=>{
+  const {packages}=await import('../scripts/data.mjs');
+  const toolsPage=fs.readFileSync(path.join(dist,'tools.html'),'utf8');
+  const forms=[...toolsPage.matchAll(/<form id="([^"]+)"[^>]*>[\s\S]*?<\/form>/g)];
+  assert.equal(forms.length,packages.filter(p=>released(p.id)).length);
+  for(const [form,id] of forms){
+    assert.match(form,/data-version="1\.4" data-storage-version="1\.2"/,id);
+    const inputs=[...form.matchAll(/<input type="checkbox" name="(check_\d+)"(?: [^>]+)?>/g)];
+    assert.ok(inputs.length>=1,id);
+    for(const [input,name] of inputs)assert.match(input,/ data-state-label="[^"]+"/,`${id} ${name}`);
+    assert.match(form,/<textarea name="working_note" data-state-label="[^"]+"/,id);
+  }
+});
 test('publishes every deep exhibition plus core routes and a 404',async()=>{const {exhibitions}=await import('../scripts/data.mjs');const html=walk(dist).filter(f=>f.endsWith('.html'));assert.equal(html.length,Object.keys(exhibitions).filter(id=>released(id)).length+12);for(const f of html){const s=fs.readFileSync(f,'utf8');assert.match(s,/<main id="main" tabindex="-1">/);assert.match(s,/<title>/);assert.match(s,/canonical/)}});
 test('canonical catalog remains 44 distinct packages',async()=>{const {packages}=await import('../scripts/data.mjs');const n=d=>packages.filter(p=>p.domain===d).length;assert.deepEqual([n('build'),n('carry'),n('control'),n('continue')],[10,10,12,12]);assert.equal(packages.length,44);assert.equal(new Set(packages.map(p=>p.summary)).size,44)});
 test('every public dossier card retains its approved title-question mapping',async()=>{const {packages}=await import('../scripts/data.mjs');const expected=JSON.parse(fs.readFileSync(path.join(root,'tests','expected-package-questions.json'),'utf8'));assert.deepEqual(Object.fromEntries(packages.map(p=>[p.id,{title:p.title,question:p.summary}])),expected)});

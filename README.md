@@ -21,6 +21,8 @@ No AI imagery. Four Met Open Access/Public Domain objects are represented by obj
 
 Every dossier page links to its long-form chapter, its posts and source page when they exist, the index of all dossiers at `/dossiers`, and the previous and next dossiers.
 
+Worksheet export format 1.4 retains the CSV `field,value` header and existing field identifiers. Prompt rows ending in `_label` are additive. Markdown places the prompt beside each state and keeps the working note as literal multiline text. Browser storage remains on the existing v1.2 keys and downloads do not transmit data.
+
 Each released dossier has a sources page on the RN Collins portfolio, `https://rn-selected-work.vercel.app/sources/ioo-fashion/<id>` (its `sourcePageUrl`). Those pages link back to the dossier page and its chapter. The build writes their data to `.production/selected-work-sources.json`, one entry per released dossier: the sources, further reading and collection images the dossier page shows. When a dossier is released or its sources change, copy that file to rn-selected-work `data/sources-ioo-fashion.json` and run `python3 scripts/sync_releases.py` there.
 
 Only one build runs at a time in a checkout (`scripts/build-lock.mjs`). The test suite holds the same lock while it runs, so a build started elsewhere in the folder waits instead of rewriting `dist/` under the tests.

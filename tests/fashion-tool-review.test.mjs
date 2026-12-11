@@ -26,3 +26,28 @@ test('published worksheet format changes do not rotate existing browser storage 
   assert.match(behavior,/element\.dataset\.stateLabel/);
   assert.doesNotMatch(JSON.stringify(toolReview),/campaign release card|nulawlab|residency/i);
 });
+
+test('worksheet exports retain stable field keys, labeled state and literal multiline notes',async()=>{
+  await import('../src/tool-core.js');
+  const core=globalThis.I1ToolCore;
+  const note='First line with a comma, and "quotes".\n\n~~~~\nSecond paragraph with *literal* punctuation.';
+  const meta=core.snapshot('house-threshold','1.4',{
+    check_1:true,check_2:false,working_note:note,
+    check_1_label:'First prompt?',check_2_label:'Second prompt?',working_note_label:'Which note?'
+  },'2026-12-10T00:00:00.000Z');
+  const csv=core.toCSV(meta);
+  assert.ok(csv.startsWith('field,value\n'));
+  assert.ok(csv.includes('"check_1","true"\n"check_2","false"'));
+  assert.ok(csv.includes('"working_note","'+note.replaceAll('"','""')+'"'));
+  assert.ok(csv.includes('"check_1_label","First prompt?"'));
+  assert.ok(csv.includes('"working_note_label","Which note?"'));
+  const markdown=core.toMarkdown('House Threshold',meta);
+  assert.match(markdown,/check_1: checked \(First prompt\?\)/);
+  assert.match(markdown,/check_2: unchecked \(Second prompt\?\)/);
+  assert.match(markdown,/No data is transmitted\./);
+  assert.ok(markdown.endsWith('## Working note\n\nWhich note?\n\n~~~~~text\n'+note+'\n~~~~~'));
+  for(const literal of ['= note','  + annotation','\t- label',' @ marker','\nplain']){
+    assert.equal(core.csvCell(literal),'"\''+literal+'"');
+  }
+  assert.equal(core.csvCell('ordinary, "quoted" response'),'"ordinary, ""quoted"" response"');
+});
