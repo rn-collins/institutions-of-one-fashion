@@ -37,6 +37,16 @@ html{overflow-x:hidden}body{overflow-wrap:anywhere}img{display:block;max-width:1
 .piece-nav a[rel="next"]{margin-left:auto;text-align:right}
 .used-in{font-size:.92em}
 .index-room{margin-bottom:3rem}
+.catalog-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:.75rem 1.25rem;align-items:end;padding:1rem;background:var(--paper);border:1px solid var(--line)}
+.tool-grid>.catalog-filters{grid-column:1/-1;margin-bottom:0}
+.catalog-filters label{display:block;min-inline-size:0}
+.catalog-filters :is(input,select,button){min-height:44px;padding:.5rem .75rem;border:1px solid currentColor;background:transparent;color:var(--ink);font:inherit}
+.catalog-filters :is(input,select){display:block;min-inline-size:0;width:100%;margin-top:.35rem}
+.catalog-filters button{cursor:pointer}
+.catalog-filters :is(input,select,button):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.catalog-filters [data-catalog-count]{grid-column:1/-1;margin:0;font-size:.875rem;min-block-size:1.4em}
+.tool-grid>.tool{scroll-margin-top:5.5rem}
+@media(max-width:660px){.catalog-filters{grid-template-columns:minmax(0,1fr);align-items:stretch}.catalog-filters button{width:100%}}
 @media(max-width:560px){.piece-nav a[rel="next"]{text-align:left;margin-left:0}}
 .tool[data-storage-version] {scroll-margin-top: 5.5rem;}
 .tool[data-storage-version] select {display:block;margin-top:.375rem;width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid currentColor;background:var(--paper);color:var(--ink);font:inherit;}

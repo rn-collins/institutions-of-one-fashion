@@ -17,6 +17,25 @@ acquireBuildLock(root);process.env.BUILD_LOCK_HELD='1';
 const releases=loadReleases(root),released=(id,suffix='')=>releases.isReleased(pieceId(id,suffix));
 execFileSync(process.execPath,['scripts/build.mjs'],{cwd:root});
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+test('both directory filters index the same released rooms as their readable HTML',async()=>{
+  const {domains,packages}=await import('../scripts/data.mjs');
+  const publicPackages=packages.filter(p=>released(p.id));
+  for(const [page,noun] of [['dossiers','dossier'],['tools','worksheet']]){
+    const body=fs.readFileSync(path.join(dist,`${page}.html`),'utf8');
+    assert.match(body,new RegExp(`data-catalog="${noun}"`));
+    assert.match(body,/data-catalog-controls hidden/);
+    assert.match(body,/role="status" data-catalog-count/);
+    assert.equal((body.match(/ data-catalog-entry/g)||[]).length,publicPackages.length);
+    assert.equal((body.match(/<option value="all">All rooms<\/option>/g)||[]).length,1);
+    for(const d of domains.filter(d=>publicPackages.some(p=>p.domain===d.slug))){
+      assert.match(body,new RegExp(`<option value="${d.slug}">${d.name}</option>`));
+      if(noun==='dossier')assert.match(body,new RegExp(`data-catalog-group><h2>${d.name}</h2>`));
+    }
+  }
+  const toolsPage=fs.readFileSync(path.join(dist,'tools.html'),'utf8');
+  if(released('CO03'))assert.match(toolsPage,/<form id="co03-tool"[^>]*data-storage-version="1\.2"[^>]*data-domain="control"/);
+  if(released('CO08'))assert.match(toolsPage,/<form id="co08-tool"[^>]*data-storage-version="1\.2"[^>]*data-domain="control"/);
+});
 test('publishes every deep exhibition plus core routes and a 404',async()=>{const {exhibitions}=await import('../scripts/data.mjs');const html=walk(dist).filter(f=>f.endsWith('.html'));assert.equal(html.length,Object.keys(exhibitions).filter(id=>released(id)).length+12);for(const f of html){const s=fs.readFileSync(f,'utf8');assert.match(s,/<main id="main" tabindex="-1">/);assert.match(s,/<title>/);assert.match(s,/canonical/)}});
 test('canonical catalog remains 44 distinct packages',async()=>{const {packages}=await import('../scripts/data.mjs');const n=d=>packages.filter(p=>p.domain===d).length;assert.deepEqual([n('build'),n('carry'),n('control'),n('continue')],[10,10,12,12]);assert.equal(packages.length,44);assert.equal(new Set(packages.map(p=>p.summary)).size,44)});
 test('every public dossier card retains its approved title-question mapping',async()=>{const {packages}=await import('../scripts/data.mjs');const expected=JSON.parse(fs.readFileSync(path.join(root,'tests','expected-package-questions.json'),'utf8'));assert.deepEqual(Object.fromEntries(packages.map(p=>[p.id,{title:p.title,question:p.summary}])),expected)});

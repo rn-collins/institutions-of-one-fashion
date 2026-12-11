@@ -46,6 +46,57 @@ if(search){
   });
 }
 
+// A catalog filter only changes what is visible. It never reads an answer,
+// resets a worksheet, persists a query or updates the public release set.
+const catalogText=value=>String(value??'').normalize('NFKD')
+  .toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+for(const catalog of document.querySelectorAll('[data-catalog]')){
+  const controls=catalog.querySelector('[data-catalog-controls]');
+  const query=controls?.querySelector('[data-catalog-query]');
+  const room=controls?.querySelector('[data-catalog-room]');
+  const status=controls?.querySelector('[data-catalog-count]');
+  if(!query||!room||!status)continue;
+  const entries=[...catalog.querySelectorAll('[data-catalog-entry]')]
+    .map(entry=>({entry,text:catalogText(entry.dataset.text)}));
+  const groups=[...catalog.querySelectorAll('[data-catalog-group]')];
+  const noun=catalog.dataset.catalog;
+  const update=()=>{
+    const terms=catalogText(query.value).split(' ').filter(Boolean);
+    let count=0;
+    for(const {entry,text} of entries){
+      const match=(room.value==='all'||room.value===entry.dataset.domain)&&
+        terms.every(term=>text.includes(term));
+      entry.hidden=!match;
+      if(match)count++;
+    }
+    for(const group of groups)group.hidden=!group.querySelector('[data-catalog-entry]:not([hidden])');
+    status.textContent=count?`${count} of ${entries.length} ${noun}s`:`No ${noun}s match. Try another search or clear filters.`;
+  };
+  const clear=()=>{
+    query.value='';
+    room.value='all';
+    update();
+  };
+  const revealLinkedWorksheet=()=>{
+    const entry=entries.find(({entry})=>entry.id&&location.hash===`#${entry.id}`)?.entry;
+    if(entry?.hidden){
+      clear();
+      entry.scrollIntoView({block:'start'});
+    }
+  };
+  query.addEventListener('input',update);
+  room.addEventListener('change',update);
+  controls.querySelector('[data-catalog-reset]')?.addEventListener('click',()=>{
+    clear();
+    query.focus();
+  });
+  window.addEventListener('hashchange',revealLinkedWorksheet);
+  update();
+  controls.hidden=false;
+  revealLinkedWorksheet();
+}
+
 const {snapshot,toCSV,toMarkdown}=globalThis.I1ToolCore;
 for(const form of document.querySelectorAll('[data-tool]')){
   const key=`i1:${form.dataset.tool}:v${form.dataset.storageVersion||form.dataset.version}`;
