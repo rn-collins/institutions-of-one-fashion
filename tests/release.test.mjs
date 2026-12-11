@@ -49,6 +49,30 @@ test('all public worksheet exports contain prompts against the original stable i
     assert.match(form,/<textarea name="working_note" data-state-label="[^"]+"/,id);
   }
 });
+test('each public worksheet and dossier are reciprocal, accurately named, and release-gated',async()=>{
+  const {packages}=await import('../scripts/data.mjs');
+  const {tools}=await import('../scripts/tools.mjs');
+  const body=fs.readFileSync(path.join(dist,'tools.html'),'utf8');
+  const pairs=new Map([...body.matchAll(/<form id="([^"]+)"[^>]*>([\s\S]*?)<\/form>/g)].map(([,id,html])=>[id,html]));
+  const escape=value=>value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const active=packages.filter(p=>released(p.id));
+  assert.equal(pairs.size,active.length);
+  assert.equal(new Set(tools.map(t=>t.id)).size,packages.length);
+  for(const p of active){
+    const key=p.id.toLowerCase(), anchor=`${key}-tool`, form=pairs.get(anchor);
+    const full=path.join(dist,'packages',`${key}.html`);
+    const links=[...form.matchAll(/data-dossier-link href="([^"]+)">([^<]+)<\/a>/g)];
+    if(!fs.existsSync(full)){
+      assert.equal(links.length,0,anchor);
+      continue;
+    }
+    assert.equal(links.length,1,anchor);
+    assert.deepEqual(links[0].slice(1),[`/packages/${key}`,`Read dossier · ${escape(p.title)}`]);
+    const dossier=fs.readFileSync(full,'utf8');
+    const tool=tools.find(t=>t.id===p.id);
+    assert.ok(dossier.includes(`href="/tools#${anchor}">Open worksheet · ${escape(tool.name)}</a>`),anchor);
+  }
+});
 test('publishes every deep exhibition plus core routes and a 404',async()=>{const {exhibitions}=await import('../scripts/data.mjs');const html=walk(dist).filter(f=>f.endsWith('.html'));assert.equal(html.length,Object.keys(exhibitions).filter(id=>released(id)).length+12);for(const f of html){const s=fs.readFileSync(f,'utf8');assert.match(s,/<main id="main" tabindex="-1">/);assert.match(s,/<title>/);assert.match(s,/canonical/)}});
 test('canonical catalog remains 44 distinct packages',async()=>{const {packages}=await import('../scripts/data.mjs');const n=d=>packages.filter(p=>p.domain===d).length;assert.deepEqual([n('build'),n('carry'),n('control'),n('continue')],[10,10,12,12]);assert.equal(packages.length,44);assert.equal(new Set(packages.map(p=>p.summary)).size,44)});
 test('every public dossier card retains its approved title-question mapping',async()=>{const {packages}=await import('../scripts/data.mjs');const expected=JSON.parse(fs.readFileSync(path.join(root,'tests','expected-package-questions.json'),'utf8'));assert.deepEqual(Object.fromEntries(packages.map(p=>[p.id,{title:p.title,question:p.summary}])),expected)});
