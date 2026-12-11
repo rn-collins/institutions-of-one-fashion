@@ -1,19 +1,41 @@
 const navToggle=document.querySelector('.nav-toggle');
 const primaryNav=document.querySelector('#primary-navigation');
+const navHeader=navToggle?.closest('header');
+const mobileNavigation=window.matchMedia('(max-width: 800px)');
+const navigationOpen=()=>mobileNavigation.matches&&navToggle?.getAttribute('aria-expanded')==='true';
+let mostRecentFocusWasInNavigation=false;
 const closeNavigation=()=>{
   navToggle?.setAttribute('aria-expanded','false');
   primaryNav?.classList.remove('open');
 };
 navToggle?.addEventListener('click',()=>{
-  const expanded=navToggle.getAttribute('aria-expanded')==='true';
+  if(!mobileNavigation.matches)return;
+  const expanded=navigationOpen();
   navToggle.setAttribute('aria-expanded',String(!expanded));
   primaryNav?.classList.toggle('open',!expanded);
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&primaryNav?.classList.contains('open')){
+  if(event.key==='Escape'&&navigationOpen()){
     closeNavigation();
-    navToggle?.focus();
+    navToggle?.focus({preventScroll:true});
   }
+});
+document.addEventListener('focusin',event=>{
+  mostRecentFocusWasInNavigation=!!primaryNav?.contains(event.target);
+  if(navigationOpen()&&!navHeader?.contains(event.target))closeNavigation();
+});
+document.addEventListener('pointerdown',event=>{
+  if(!navigationOpen()||navHeader?.contains(event.target))return;
+  const focusWouldBeHidden=primaryNav?.contains(document.activeElement);
+  closeNavigation();
+  if(focusWouldBeHidden)navToggle?.focus({preventScroll:true});
+});
+mobileNavigation.addEventListener('change',()=>{
+  const active=document.activeElement;
+  const focusWouldBeHidden=mobileNavigation.matches&&
+    (primaryNav?.contains(active)||(active===document.body&&mostRecentFocusWasInNavigation));
+  closeNavigation();
+  if(focusWouldBeHidden)navToggle?.focus({preventScroll:true});
 });
 for(const link of document.querySelectorAll('#primary-navigation a')){
   const target=new URL(link.href,location.href).pathname.replace(/\/$/,'')||'/';

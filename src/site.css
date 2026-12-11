@@ -54,6 +54,17 @@ html{overflow-x:hidden}body{overflow-wrap:anywhere}img{display:block;max-width:1
 
 
 /* Keep local tools and archival cover controls usable at narrow widths. */
+body>header :is(.nav-toggle,#primary-navigation a):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:800px){
+  #primary-navigation.open{max-block-size:calc(100vh - 64px);max-block-size:calc(100dvh - 64px);overflow-y:auto;gap:.25rem;overscroll-behavior:contain}
+  #primary-navigation.open a{min-block-size:44px;display:flex;align-items:center}
+}
+@media(max-width:800px) and (scripting:none){
+  body>header{position:static;flex-wrap:wrap;padding-block:.65rem}
+  body>header>.nav-toggle{display:none}
+  #primary-navigation{position:static;display:flex;flex:1 0 100%;flex-flow:row wrap;gap:0 1rem;padding:.3rem 0 0;border:0}
+  #primary-navigation a{min-block-size:44px;display:inline-flex;align-items:center}
+}
 .enter{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 .tool,.tool-grid>*,.fieldwork>*{min-inline-size:0}
 .tool-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
