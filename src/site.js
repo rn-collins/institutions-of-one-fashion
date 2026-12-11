@@ -33,7 +33,9 @@ if(search){
       item.hidden=!show;
       if(show)count++;
     });
-    document.querySelector('[data-count]').textContent=count?`${count} record${count===1?'':'s'}`:'No matches. Reset filters or broaden the search.';
+    const unit=rights?'record':'dossier';
+    const empty=rights?'No matches. Reset filters or broaden the search.':'No dossiers match. Clear or change your search.';
+    document.querySelector('[data-count]').textContent=count?`${count} ${unit}${count===1?'':'s'}`:empty;
   };
   search.addEventListener('input',run);
   rights?.addEventListener('change',run);
@@ -62,7 +64,18 @@ for(const form of document.querySelectorAll('[data-tool]')){
     try{
       localStorage.setItem(key,JSON.stringify(state()));
     }catch{
-      form.querySelector('[data-storage]').textContent='Private storage unavailable; downloads still work.';
+      form.querySelector('[data-storage][role="status"]').textContent='Browser storage unavailable; downloads still work.';
+    }
+  });
+  form.querySelector('[data-clear-tool]')?.addEventListener('click',()=>{
+    if(!window.confirm('Clear saved entries for this worksheet in this browser? Downloaded files will not change.'))return;
+    const status=form.querySelector('[data-storage][role="status"]');
+    try{
+      localStorage.removeItem(key);
+      form.reset();
+      status.textContent='Saved entries cleared for this worksheet. Downloads are unchanged.';
+    }catch{
+      status.textContent='Saved entries could not be cleared in this browser.';
     }
   });
   for(const button of form.querySelectorAll('[data-download]')){

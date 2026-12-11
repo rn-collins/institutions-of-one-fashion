@@ -41,3 +41,24 @@ html{overflow-x:hidden}body{overflow-wrap:anywhere}img{display:block;max-width:1
 .tool[data-storage-version] {scroll-margin-top: 5.5rem;}
 .tool[data-storage-version] select {display:block;margin-top:.375rem;width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid currentColor;background:var(--paper);color:var(--ink);font:inherit;}
 .tool[data-storage-version] :is(input,select,textarea,button,a):focus-visible {outline:2px solid var(--blue);outline-offset:3px;}
+
+
+/* Keep local tools and archival cover controls usable at narrow widths. */
+.enter{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.tool,.tool-grid>*,.fieldwork>*{min-inline-size:0}
+.tool-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.tool-actions button{margin:0}
+.tool-actions .clear-tool{background:transparent;color:var(--ink);border:1px solid currentColor}
+.tool-actions :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.cover-credit{margin-top:.9rem;max-width:38ch;font-size:.83rem;line-height:1.4;color:inherit}
+.exhibition-cover[data-cover-treatment="object-plate"]:after{inset:9% 4% 9% 55%;background-image:var(--cover-image);background-position:center;background-repeat:no-repeat;background-size:contain;filter:none}
+.exhibition-cover[data-cover-treatment="object-plate"]:before{border-radius:0;inset:7% 3% 7% 54%;width:auto;height:auto;opacity:.45}
+#material-witness{scroll-margin-top:5rem}
+@media(max-width:660px){
+  .hero,.fieldwork{grid-template-columns:minmax(0,1fr)}
+  .exhibition-cover,.room-hero,.evidence-hero{min-inline-size:0}
+  .exhibition-cover h1,.room-hero h1,.evidence-hero h1{overflow-wrap:anywhere}
+  .exhibition-cover[data-cover-treatment="object-plate"]{padding-top:16rem}
+  .exhibition-cover[data-cover-treatment="object-plate"]:after{inset:1.4rem 1.25rem auto;height:12rem}
+  .exhibition-cover[data-cover-treatment="object-plate"]:before{inset:.8rem 1.25rem auto;height:13.2rem}
+}
